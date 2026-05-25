@@ -1,0 +1,220 @@
+/* ============================================================
+   NPPA — North Park Piano Academy
+   Shared stylesheet. Consolidated from per-page <style> blocks.
+   To change a global style (header, footer, buttons, colors, fonts),
+   edit this file. Page-specific styles still live in each page's
+   inline <style> block.
+   ============================================================ */
+
+:root {
+  --navy: #01152f;
+  --navy-soft: #0a2548;
+  --gold: #e5ad47;
+  --gold-bright: #f0bd5a;
+  --gold-dim: #b8893a;
+  --cream: #faf6ec;
+  --cream-warm: #f5efe2;
+  --cream-border: #d6cdb8;
+  --text: #1a1a1a;
+  --text-soft: #5a5a58;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'DM Sans', -apple-system, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--cream);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { display: block; max-width: 100%; }
+
+/* ============ HEADER ============ */
+.header {
+  background: var(--navy);
+  padding: 14px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.logo-link { display: inline-block; text-decoration: none; }
+.logo-img { height: 92px; width: auto; max-width: 100%; display: block; }
+
+.nav { display: flex; align-items: center; gap: 28px; }
+.nav a {
+  color: var(--cream);
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.2s;
+}
+.nav a:hover { color: var(--gold-bright); }
+.nav a.active { color: var(--gold); font-weight: 500; }
+.divider { color: #3a4a6a; }
+
+.menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--cream);
+  cursor: pointer;
+  padding: 8px;
+}
+
+/* ============ BUTTONS ============ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: all 0.2s;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--gold); color: var(--navy); padding: 10px 22px; }
+.btn-primary:hover { background: var(--gold-bright); }
+.btn-outline { background: transparent; color: var(--cream); padding: 9px 22px; border: 1px solid var(--gold); }
+.btn-outline:hover { background: rgba(229, 173, 71, 0.12); }
+
+/* Submit button used on form pages */
+.btn-submit {
+  background: var(--navy);
+  color: var(--cream);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  padding: 14px 36px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+  box-shadow: 0 4px 12px rgba(1, 21, 47, 0.15);
+}
+.btn-submit:hover { background: var(--navy-soft); color: var(--gold-bright); }
+.btn-submit:disabled { background: var(--cream-border); color: var(--text-soft); cursor: not-allowed; }
+
+/* ============ FORM COMPONENTS ============ */
+.input-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.input-block label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+  letter-spacing: 0.3px;
+}
+
+.status-message {
+  padding: 16px;
+  border-radius: 4px;
+  font-size: 14.5px;
+  font-weight: 500;
+  margin-bottom: 24px;
+  display: none;
+}
+.status-message.success { background: #e6f4ea; color: #137333; border: 1px solid #c2e7cd; }
+.status-message.error { background: #fce8e6; color: #c5221f; border: 1px solid #fad2cf; }
+
+/* ============ EDITORIAL TOKENS ============ */
+.section-eyebrow {
+  font-size: 11px;
+  letter-spacing: 2.5px;
+  color: var(--gold-dim);
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+/* ============ FOOTER ============ */
+.footer {
+  background: var(--navy);
+  color: var(--cream);
+  padding: 60px 40px;
+  display: grid;
+  grid-template-columns: 0.9fr 1.2fr 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+.footer-logo { height: 64px; width: auto; }
+.footer-tagline {
+  font-family: var(--serif);
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--cream);
+}
+.footer-tagline em { font-style: italic; color: var(--gold-bright); font-weight: 400; }
+
+.footer-ctas { display: flex; flex-direction: column; gap: 10px; }
+.footer-cta {
+  padding: 11px 18px;
+  font-size: 12px;
+  border-radius: 4px;
+  text-decoration: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+.footer-cta.primary { background: var(--gold); color: var(--navy); font-weight: 600; }
+.footer-cta.primary:hover { background: var(--gold-bright); }
+.footer-cta.secondary { border: 1px solid #b8a878; color: var(--cream); }
+.footer-cta.secondary:hover { border-color: var(--gold); }
+
+.footer-info { text-align: right; }
+.footer-info .label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #b8a878;
+  font-weight: 600;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+.footer-info .place { font-size: 13px; color: var(--cream); margin-bottom: 20px; }
+.socials { display: flex; gap: 14px; justify-content: flex-end; color: #b8a878; }
+.socials a { color: inherit; transition: color 0.2s; display: inline-flex; }
+.socials a:hover { color: var(--gold-bright); }
+
+/* ============ RESPONSIVE — TABLET ============ */
+@media (max-width: 1100px) {
+  .header { padding: 16px 28px; }
+  .footer { padding: 40px 28px; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .footer-info { text-align: left; }
+  .socials { justify-content: flex-start; }
+}
+
+/* ============ RESPONSIVE — MOBILE ============ */
+@media (max-width: 720px) {
+  .header { padding: 12px 20px; flex-wrap: wrap; }
+  .logo-img { height: 54px; }
+  .menu-toggle { display: inline-flex; }
+  .nav {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 4px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #1a2c52;
+  }
+  .nav.open { display: flex; }
+  .nav a { padding: 10px 4px; font-size: 15px; }
+  .nav .divider { display: none; }
+  .nav .btn { justify-content: center; }
+  .footer { grid-template-columns: 1fr; padding: 40px 20px; gap: 28px; }
+}

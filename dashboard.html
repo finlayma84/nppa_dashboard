@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faculty Dashboard — North Park Piano Academy</title>
+<link rel="stylesheet" href="style.css">
+<style>
+    /* ============ PAGE LAYOUT ============ */
+  .dashboard-shell {
+    max-width: 1200px;
+    margin: 40px auto 80px;
+    padding: 0 24px;
+  }
+
+  .dashboard-header {
+    margin-bottom: 28px;
+  }
+  .dashboard-header h1 {
+    font-family: var(--serif);
+    font-size: 38px;
+    font-weight: 500;
+    color: var(--navy);
+    letter-spacing: -0.3px;
+    margin-bottom: 6px;
+  }
+  .dashboard-sub {
+    font-size: 14px;
+    color: var(--text-soft);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .last-sync {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-soft);
+  }
+  .refresh-btn {
+    background: transparent;
+    border: 1px solid var(--cream-border);
+    color: var(--navy);
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+  .refresh-btn:hover {
+    background: var(--cream-warm);
+    border-color: var(--gold);
+  }
+  .refresh-btn:disabled {
+    opacity: 0.5;
+    cursor: wait;
+  }
+
+  /* ============ TAB SWITCHER ============ */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--cream-border);
+    margin-bottom: 24px;
+    gap: 0;
+  }
+  .tab {
+    background: none;
+    border: none;
+    color: var(--text-soft);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 12px 20px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .tab:hover { color: var(--navy); }
+  .tab.active {
+    color: var(--navy);
+    border-bottom-color: var(--gold);
+  }
+  .tab .count {
+    font-size: 12px;
+    color: var(--text-soft);
+    font-weight: 400;
+  }
+  .tab.active .count { color: var(--gold-dim); }
+
+  /* ============ CONTROLS BAR ============ */
+  .controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 240px;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 10px 14px 10px 36px;
+    font-family: inherit;
+    font-size: 14px;
+    background: var(--cream-warm);
+    border: 1px solid var(--cream-border);
+    border-radius: 6px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-box input:focus {
+    border-color: var(--navy);
+  }
+  .search-box svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-soft);
+  }
+  .filter-select {
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    background: var(--cream-warm);
+    border: 1px solid var(--cream-border);
+    border-radius: 6px;
+    color: var(--text);
+    cursor: pointer;
+    outline: none;
+  }
+  .filter-select:focus { border-color: var(--navy); }
+  .visible-count {
+    font-size: 12px;
+    color: var(--text-soft);
+    margin-left: auto;
+  }
+
+  /* ============ STATUS / LOADING / EMPTY ============ */
+  .state-message {
+    padding: 40px;
+    text-align: center;
+    color: var(--text-soft);
+    background: var(--cream-warm);
+    border: 1px solid var(--cream-border);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .state-message.error {
+    color: #c5221f;
+    background: #fce8e6;
+    border-color: #fad2cf;
+  }
+
+  /* ============ APPLICANT CARDS ============ */
+  .records { display: flex; flex-direction: column; gap: 14px; }
+
+  .card {
+    background: white;
+    border: 1px solid var(--cream-border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .card:hover {
+    box-shadow: 0 8px 24px rgba(1, 21, 47, 0.08);
+    border-color: #bcb29c;
+  }
+
+  .card-head {
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+    flex-wrap: wrap;
+  }
+  .card-head:hover .applicant-name { color: var(--gold-dim); }
+
+  .applicant-name {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--navy);
+    transition: color 0.15s;
+  }
+  .applicant-meta {
+    font-size: 12px;
+    color: var(--text-soft);
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .applicant-meta .dot { color: var(--cream-border); }
+
+  .card-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .status-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: var(--cream-warm);
+    color: var(--text-soft);
+    border: 1px solid var(--cream-border);
+  }
+  .status-badge.submitted { background: #fff4d6; color: #8a6914; border-color: #ecd591; }
+  .status-badge.reviewing { background: #e0eaff; color: #1a4380; border-color: #b6cdf6; }
+  .status-badge.accepted  { background: #d9f0e0; color: #156b34; border-color: #aedbbe; }
+  .status-badge.declined  { background: #fde3e2; color: #9b2421; border-color: #f4bdbb; }
+  .chevron {
+    color: var(--text-soft);
+    transition: transform 0.2s;
+  }
+  .card.expanded .chevron { transform: rotate(180deg); }
+
+  /* ============ EXPANDED CARD BODY ============ */
+  .card-body {
+    display: none;
+    border-top: 1px solid var(--cream-border);
+    background: var(--cream);
+  }
+  .card.expanded .card-body { display: block; }
+
+  .body-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 0;
+  }
+  .body-left {
+    padding: 22px;
+    border-right: 1px solid var(--cream-border);
+  }
+  .body-right {
+    padding: 22px;
+  }
+
+  .field-block { margin-bottom: 18px; }
+  .field-block:last-child { margin-bottom: 0; }
+  .field-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--gold-dim);
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .field-value {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.55;
+    word-break: break-word;
+  }
+  .field-value.repertoire {
+    white-space: pre-wrap;
+    font-size: 13.5px;
+  }
+  .field-value a {
+    color: var(--navy);
+    text-decoration: none;
+    border-bottom: 1px solid var(--gold);
+  }
+  .field-value a:hover { color: var(--gold-dim); }
+
+  .audition {
+    margin-bottom: 22px;
+  }
+  .audition:last-child { margin-bottom: 0; }
+  .audition-title {
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--navy);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .video-frame {
+    width: 100%;
+    aspect-ratio: 16/9;
+    border-radius: 6px;
+    border: 1px solid var(--cream-border);
+    background: #000;
+  }
+  .video-fallback {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    background: var(--cream-warm);
+    border: 1px solid var(--cream-border);
+    border-radius: 6px;
+    color: var(--navy);
+    text-decoration: none;
+    font-size: 13px;
+  }
+  .video-fallback:hover {
+    border-color: var(--gold);
+    background: var(--cream);
+  }
+
+  /* ============ INQUIRY CARDS (simpler) ============ */
+  .inquiry-card {
+    background: white;
+    border: 1px solid var(--cream-border);
+    border-radius: 8px;
+    padding: 20px 22px;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 24px;
+    transition: box-shadow 0.2s;
+  }
+  .inquiry-card:hover { box-shadow: 0 6px 18px rgba(1, 21, 47, 0.07); }
+
+  .inquiry-meta-block {
+    border-right: 1px solid var(--cream-border);
+    padding-right: 24px;
+  }
+  .inquiry-name {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .inquiry-role {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--gold-dim);
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .inquiry-email {
+    font-size: 13px;
+    color: var(--navy);
+    word-break: break-all;
+  }
+  .inquiry-email a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid var(--gold);
+  }
+  .inquiry-date {
+    font-size: 11px;
+    color: var(--text-soft);
+    margin-top: 8px;
+  }
+  .inquiry-message {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 880px) {
+    .dashboard-shell { margin: 24px auto 48px; }
+    .dashboard-header h1 { font-size: 30px; }
+    .body-grid { grid-template-columns: 1fr; }
+    .body-left {
+      border-right: none;
+      border-bottom: 1px solid var(--cream-border);
+    }
+    .inquiry-card {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .inquiry-meta-block {
+      border-right: none;
+      border-bottom: 1px solid var(--cream-border);
+      padding-right: 0;
+      padding-bottom: 14px;
+    }
+    .applicant-name { font-size: 18px; }
+    .controls { flex-direction: column; align-items: stretch; }
+    .visible-count { margin-left: 0; }
+  }
+
+  
+</style>
+</head>
+<body>
+
+<header class="header">
+  <a href="nppa_homepage.html" class="logo-link" aria-label="North Park Piano Academy Home">
+    <img class="logo-img" src="NPPA Logo.png" alt="NPPA · North Park Piano Academy">
+  </a>
+  <button class="menu-toggle" aria-label="Menu" onclick="document.querySelector('.nav').classList.toggle('open')">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <nav class="nav">
+    <a href="about.html">About</a>
+    <a href="faculty.html">Faculty</a>
+    <a href="week.html">The Week</a>
+    <a href="concerts.html">Concerts</a>
+    <span class="divider">|</span>
+    <a href="apply.html" class="btn btn-primary">Apply</a>
+    <a href="info.html" class="btn btn-outline">Request Info</a>
+  </nav>
+</header>
+
+<main class="dashboard-shell">
+
+  <div class="dashboard-header">
+    <h1>Faculty Dashboard</h1>
+    <div class="dashboard-sub">
+      <span class="last-sync" id="lastSync">Loading…</span>
+      <button class="refresh-btn" id="refreshBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-table="Applicants">Applicants <span class="count" id="applicantsCount">—</span></button>
+    <button class="tab" data-table="Inquiries">Inquiries <span class="count" id="inquiriesCount">—</span></button>
+  </div>
+
+  <div class="controls">
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Search by name, email, or teacher…">
+    </div>
+    <select class="filter-select" id="statusFilter">
+      <option value="">All statuses</option>
+      <option value="Submitted">Submitted</option>
+      <option value="Reviewing">Reviewing</option>
+      <option value="Accepted">Accepted</option>
+      <option value="Declined">Declined</option>
+    </select>
+    <select class="filter-select" id="sortSelect">
+      <option value="newest">Newest first</option>
+      <option value="oldest">Oldest first</option>
+      <option value="lastname">Last name (A–Z)</option>
+    </select>
+    <span class="visible-count" id="visibleCount"></span>
+  </div>
+
+  <div id="content"></div>
+
+</main>
+
+<footer class="footer">
+  <a href="nppa_homepage.html" aria-label="North Park Piano Academy Home">
+    <img class="footer-logo" src="NPPA Logo.png" alt="NPPA">
+  </a>
+
+  <div class="footer-tagline">
+    Intensive study.<br>Personal mentorship.<br><em>Real growth.</em>
+  </div>
+
+  <div class="footer-ctas">
+    <a href="apply.html" class="footer-cta primary">Start an application
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+    </a>
+    <a href="info.html" class="footer-cta secondary">Request information
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+    </a>
+    <a href="#" class="footer-cta secondary">Financial aid
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+    </a>
+  </div>
+
+  <div class="footer-info">
+    <div class="label">at North Park University</div>
+    <div class="place">Chicago, Illinois</div>
+    <div class="socials">
+      <a href="#" aria-label="Facebook"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1 0.5-2 2-2h1.5V2.14C17.5 2.14 16.04 2 14.5 2 11.62 2 10 3.66 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg></a>
+      <a href="#" aria-label="Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg></a>
+      <a href="#" aria-label="YouTube"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23 7s-0.23-1.62-0.93-2.34c-0.9-0.94-1.9-0.94-2.36-1C16.45 3.4 12 3.4 12 3.4s-4.45 0-7.7 0.26c-0.46 0.05-1.46 0.05-2.36 1C1.23 5.38 1 7 1 7S0.75 8.9 0.75 10.8v1.8c0 1.9 0.26 3.8 0.26 3.8s0.23 1.62 0.93 2.34c0.9 0.94 2.08 0.91 2.6 1.01 1.88 0.18 7.96 0.24 7.96 0.24s4.46-0.01 7.7-0.26c0.46-0.06 1.46-0.06 2.36-1 0.7-0.72 0.93-2.34 0.93-2.34s0.25-1.9 0.25-3.8V10.8c0-1.9-0.25-3.8-0.25-3.8zM9.75 14.85V8.15l5.75 3.35-5.75 3.35z"/></svg></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // =====================================================================
+  // CONFIG — set this to your Worker URL
+  // =====================================================================
+  const WORKER_URL = 'https://nppa-applicants-table.finlayma84.workers.dev';
+
+  // =====================================================================
+  // STATE
+  // =====================================================================
+  let currentTable = 'Applicants';
+  let recordsByTable = { Applicants: null, Inquiries: null };
+  let lastSyncTime = null;
+
+  // =====================================================================
+  // FETCH
+  // =====================================================================
+  async function fetchTable(table) {
+    const response = await fetch(`${WORKER_URL}?table=${encodeURIComponent(table)}`);
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.error || `HTTP ${response.status}`);
+    }
+    return response.json();
+  }
+
+  async function loadAll() {
+    const content = document.getElementById('content');
+    content.innerHTML = '<div class="state-message">Loading records…</div>';
+    document.getElementById('refreshBtn').disabled = true;
+
+    try {
+      const [appsData, inqData] = await Promise.all([
+        fetchTable('Applicants'),
+        fetchTable('Inquiries'),
+      ]);
+      recordsByTable.Applicants = appsData.records;
+      recordsByTable.Inquiries = inqData.records;
+      lastSyncTime = new Date();
+
+      document.getElementById('applicantsCount').textContent = appsData.count;
+      document.getElementById('inquiriesCount').textContent = inqData.count;
+
+      updateLastSync();
+      render();
+    } catch (err) {
+      content.innerHTML = `<div class="state-message error">Could not load records: ${escapeHtml(err.message)}</div>`;
+      console.error(err);
+    } finally {
+      document.getElementById('refreshBtn').disabled = false;
+    }
+  }
+
+  // =====================================================================
+  // RENDER
+  // =====================================================================
+  function render() {
+    const records = recordsByTable[currentTable] || [];
+    const search = document.getElementById('searchInput').value.trim().toLowerCase();
+    const statusFilter = document.getElementById('statusFilter').value;
+    const sortBy = document.getElementById('sortSelect').value;
+
+    let filtered = records.slice();
+
+    if (search) {
+      filtered = filtered.filter(r => {
+        const f = r.fields;
+        const haystack = [
+          f['First Name'], f['Last Name'], f['Email'], f['Current Piano Teacher'],
+          f['Name'], f['Primary Role'], f['Specific Message'],
+        ].filter(Boolean).join(' ').toLowerCase();
+        return haystack.includes(search);
+      });
+    }
+
+    if (currentTable === 'Applicants' && statusFilter) {
+      filtered = filtered.filter(r => r.fields['Application Status'] === statusFilter);
+    }
+
+    filtered.sort((a, b) => {
+      if (sortBy === 'oldest') return a.createdTime < b.createdTime ? -1 : 1;
+      if (sortBy === 'lastname') {
+        const aName = (a.fields['Last Name'] || a.fields['Name'] || '').toLowerCase();
+        const bName = (b.fields['Last Name'] || b.fields['Name'] || '').toLowerCase();
+        return aName.localeCompare(bName);
+      }
+      // newest first
+      return a.createdTime < b.createdTime ? 1 : -1;
+    });
+
+    document.getElementById('visibleCount').textContent =
+      filtered.length === records.length
+        ? `${filtered.length} total`
+        : `${filtered.length} of ${records.length} shown`;
+
+    const content = document.getElementById('content');
+    if (filtered.length === 0) {
+      content.innerHTML = `<div class="state-message">${records.length === 0 ? 'No records yet.' : 'No matches for your filters.'}</div>`;
+      return;
+    }
+
+    if (currentTable === 'Applicants') {
+      content.innerHTML = '<div class="records">' + filtered.map(renderApplicantCard).join('') + '</div>';
+    } else {
+      content.innerHTML = '<div class="records">' + filtered.map(renderInquiryCard).join('') + '</div>';
+    }
+
+    // Wire up expand/collapse
+    content.querySelectorAll('.card-head').forEach(head => {
+      head.addEventListener('click', () => head.parentElement.classList.toggle('expanded'));
+    });
+  }
+
+  function renderApplicantCard(rec) {
+    const f = rec.fields;
+    const firstName = escapeHtml(f['First Name'] || '');
+    const lastName = escapeHtml(f['Last Name'] || '');
+    const email = escapeHtml(f['Email'] || '');
+    const phone = escapeHtml(f['Phone'] || '');
+    const dob = escapeHtml(f['Date of Birth'] || '');
+    const years = escapeHtml(String(f['Years of Piano Study'] || ''));
+    const teacher = escapeHtml(f['Current Piano Teacher'] || '');
+    const repertoire = escapeHtml(f['Repertoire List'] || '');
+    const status = f['Application Status'] || 'Submitted';
+    const statusClass = status.toLowerCase();
+
+    const aud1Title = escapeHtml(f['Audition 1: Piece Title & Composer'] || 'Audition 1');
+    const aud1Url = f['Audition Piece #1: YouTube/Vimeo URL'] || '';
+    const aud2Title = escapeHtml(f['Audition 2: Piece Title & Composer'] || 'Audition 2');
+    const aud2Url = f['Audition Piece #2: YouTube/Vimeo URL'] || '';
+
+    return `
+      <article class="card">
+        <header class="card-head">
+          <div>
+            <div class="applicant-name"> ${firstName} ${lastName}</div>
+            <div class="applicant-meta">
+              <span>${formatDate(rec.createdTime)}</span>
+              ${teacher ? `<span class="dot">·</span><span>Teacher: ${teacher}</span>` : ''}
+              ${years ? `<span class="dot">·</span><span>${years} yrs study</span>` : ''}
+            </div>
+          </div>
+          <div class="card-actions">
+            <span class="status-badge ${statusClass}">${escapeHtml(status)}</span>
+            <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+        </header>
+        <div class="card-body">
+          <div class="body-grid">
+            <div class="body-left">
+              <div class="field-block">
+                <div class="field-label">Contact</div>
+                <div class="field-value">
+                  <a href="mailto:${email}">${email}</a><br>
+                  ${phone}
+                </div>
+              </div>
+              ${dob ? `<div class="field-block"><div class="field-label">Date of birth</div><div class="field-value">${dob}</div></div>` : ''}
+              <div class="field-block">
+                <div class="field-label">Repertoire</div>
+                <div class="field-value repertoire">${repertoire || '<em style="color: var(--text-soft);">Not provided</em>'}</div>
+              </div>
+            </div>
+            <div class="body-right">
+              ${renderAudition(aud1Title, aud1Url)}
+              ${renderAudition(aud2Title, aud2Url)}
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderAudition(title, url) {
+    if (!url) {
+      return `
+        <div class="audition">
+          <div class="audition-title">${title}</div>
+          <div class="field-value" style="color: var(--text-soft); font-style: italic;">No link provided</div>
+        </div>
+      `;
+    }
+
+    const embed = toEmbedUrl(url);
+    if (embed) {
+      return `
+        <div class="audition">
+          <div class="audition-title">${title}</div>
+          <iframe class="video-frame" src="${embed}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="audition">
+        <div class="audition-title">${title}</div>
+        <a class="video-fallback" href="${escapeHtml(url)}" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>
+          Open recording
+        </a>
+      </div>
+    `;
+  }
+
+  function toEmbedUrl(url) {
+    try {
+      const u = new URL(url);
+
+      // YouTube
+      if (u.hostname === 'youtu.be') {
+        return `https://www.youtube.com/embed/${u.pathname.slice(1)}`;
+      }
+      if (u.hostname.endsWith('youtube.com')) {
+        const id = u.searchParams.get('v');
+        if (id) return `https://www.youtube.com/embed/${id}`;
+        // Handle /embed/ links already
+        const match = u.pathname.match(/\/embed\/([^/]+)/);
+        if (match) return `https://www.youtube.com/embed/${match[1]}`;
+      }
+
+      // Vimeo
+      if (u.hostname.endsWith('vimeo.com')) {
+        const id = u.pathname.split('/').filter(Boolean)[0];
+        if (id && /^\d+$/.test(id)) return `https://player.vimeo.com/video/${id}`;
+      }
+
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function renderInquiryCard(rec) {
+    const f = rec.fields;
+    return `
+      <article class="inquiry-card">
+        <div class="inquiry-meta-block">
+          <div class="inquiry-name">${escapeHtml(f['Name'] || '')}</div>
+          <div class="inquiry-role">${escapeHtml(f['Primary Role'] || '')}</div>
+          <div class="inquiry-email"><a href="mailto:${escapeHtml(f['Email'] || '')}">${escapeHtml(f['Email'] || '')}</a></div>
+          <div class="inquiry-date">${formatDate(rec.createdTime)}</div>
+        </div>
+        <div class="inquiry-message">${escapeHtml(f['Specific Message'] || '')}</div>
+      </article>
+    `;
+  }
+
+  // =====================================================================
+  // HELPERS
+  // =====================================================================
+  function formatDate(isoString) {
+    if (!isoString) return '';
+    const d = new Date(isoString);
+    return d.toLocaleString(undefined, {
+      year: 'numeric', month: 'short', day: 'numeric',
+      hour: 'numeric', minute: '2-digit',
+    });
+  }
+
+  function updateLastSync() {
+    if (!lastSyncTime) return;
+    const span = document.getElementById('lastSync');
+    span.innerHTML = `
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      Synced ${lastSyncTime.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
+    `;
+  }
+
+  function escapeHtml(s) {
+    if (s == null) return '';
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // =====================================================================
+  // EVENTS
+  // =====================================================================
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentTable = btn.dataset.table;
+      // Hide status filter on inquiries tab
+      document.getElementById('statusFilter').style.display =
+        currentTable === 'Applicants' ? '' : 'none';
+      render();
+    });
+  });
+
+  document.getElementById('searchInput').addEventListener('input', render);
+  document.getElementById('statusFilter').addEventListener('change', render);
+  document.getElementById('sortSelect').addEventListener('change', render);
+  document.getElementById('refreshBtn').addEventListener('click', loadAll);
+
+  // =====================================================================
+  // INIT
+  // =====================================================================
+  loadAll();
+</script>
+
+</body>
+</html>
